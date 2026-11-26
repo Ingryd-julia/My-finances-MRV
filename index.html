@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My finances </title>
+  <style>
+    /* ================= VARIÁVEIS (TEMA AZUL ESCURO) E RESET ================= */
+    :root {
+      --cor-primaria: #1e3a8a;
+      --cor-primaria-escura: #172554;
+      --cor-primaria-clara: #eff6ff;
+      --cor-fundo-pagina: #e2e8f0;
+      --cor-fundo-app: #f8fafc;
+      --cor-cartao: #ffffff;
+      --cor-texto: #0f172a;
+      --cor-texto-suave: #64748b;
+      --cor-borda: #e2e8f0;
+      --cor-receita: #16a34a;
+      --cor-despesa: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--cor-fundo-pagina);
+      color: var(--cor-texto);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* ================= MOLDURA PRINCIPAL DO APP ================= */
+    .moldura-celular {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--cor-fundo-app);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+      position: relative;
+      padding-bottom: 78px;
+    }
+
+    /* ================= CABEÇALHO E PERFIL ================= */
+    .cabecalho-app {
+      background: linear-gradient(135deg, #1e3a8a 0%, #172554 100%);
+      color: #ffffff;
+      padding: 20px 18px 18px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+    }
+
+    .linha-topo-cabecalho {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .marca-app h1 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .marca-app span {
+      font-size: 0.76rem;
+      opacity: 0.9;
+    }
+
+    .etiqueta-plano-ativo {
+      background-color: rgba(255, 255, 255, 0.18);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .seletor-perfil-estudante {
+      display: flex;
+      gap: 6px;
+      background-color: rgba(0, 0, 0, 0.22);
+      padding: 4px;
+      border-radius: 999px;
+    }
+
+    .botao-perfil {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.85);
+      padding: 7px 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .botao-perfil.ativo {
+      background-color: #ffffff;
+      color: var(--cor-primaria-escura);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    /* ================= ÁREA DE CONTEÚDO ================= */
+    .area-conteudo-principal {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tela-aba {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tela-aba.ativa {
+      display: flex;
+    }
+
+    /* ================= RESUMO FINANCEIRO E GRÁFICO ================= */
+    .grade-resumo-financeiro {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .cartao-indicador {
+      background-color: var(--cor-cartao);
+      border: 1px solid var(--cor-borda);
+      border-radius: 16px;
+      padding: 12px 8px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+
+    .cartao-indicador small {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--cor-texto-suave);
+      margin-bottom: 4px;
+    }
+
+    .cartao-indicador strong {
+      font-size: 0.94rem;
+    }
+
+    .texto-receita { color: var(--cor-receita); }
+    .texto-despesa { color: var(--cor-despesa); }
+
+    .cartao-grafico {
+      background-color: var(--cor-cartao);
+      border: 1px solid var(--cor-borda);
+      border-radius: 18px;
+      padding: 14px 16px;
+    }
+
+    .titulo-cartao {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--cor-texto);
+      margin-bottom: 10px;
+    }
+
+    .barra-distribuicao-gastos {
+      height: 11px;
+      width: 100%;
+      background-color: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      margin-bottom: 10px;
+    }
+
+    .fatia-alimentacao { background-color: #f59e0b; height: 100%; transition: width 0.3s ease; }
+    .fatia-transporte  { background-color: #2563eb; height: 100%; transition: width 0.3s ease; }
+    .fatia-estudos     { background-color: #8b5cf6; height: 100%; transition: width 0.3s ease; }
+    .fatia-lazer       { background-color: #10b981; height: 100%; transition: width 0.3s ease; }
+
+    .legenda-categorias {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      font-size: 0.74rem;
+      color: var(--cor-texto-suave);
+    }
+
+    .item-legenda {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bolinha-cor {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* ================= NOVO LANÇAMENTO RÁPIDO ================= */
+    .cartao-lancamento-rapido {
+      background-color: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .cartao-lancamento-rapido h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 12px;
+    }
+
+    .linha-form-superior {
+      display: grid;
+      grid-template-columns: 1.9fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .linha-form-inferior {
+      display: grid;
+      grid-template-columns: 1.05fr 1.45fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .campo-pilula {
+      width: 100%;
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      color: #1e293b;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .campo-pilula:focus {
+      border-color: var(--cor-primaria);
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.16);
+    }
+
+    .campo-pilula::placeholder {
+      color: #94a3b8;
+    }
+
+    .botao-salvar-rapido {
+      background-color: var(--cor-primaria);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .botao-salvar-rapido:hover {
+      background-color: var(--cor-primaria-escura);
+    }
+
+    .botao-salvar-rapido:active {
+      transform: scale(0.97);
+    }
+
+    /* ================= ÚLTIMOS LANÇAMENTOS (EXTRATO) ================= */
+    .cabecalho-ultimos-lancamentos {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2px;
+      margin-bottom: 10px;
+    }
+
+    .titulo-uppercase {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #1e293b;
+      text-transform: uppercase;
+    }
+
+    .contador-itens {
+      font-size: 0.72rem;
+      color: var(--cor-texto-suave);
+    }
+
+    .lista-movimentacoes {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-movimentacao {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 14px;
+      background-color: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+    }
+
+    .esquerda-movimentacao {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icone-categoria {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background-color: #eff6ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    .info-movimentacao strong {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--cor-texto);
+    }
+
+    .info-movimentacao small {
+      display: block;
+      font-size: 0.73rem;
+      color: var(--cor-texto-suave);
+    }
+
+    .lado-direito-movimentacao {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .valor-movimentacao {
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .botao-excluir-item {
+      background: #fee2e2;
+      color: #dc2626;
+      border: none;
+      border-radius: 999px;
+      width: 22px;
+      height: 22px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ================= TELA 2: APRENDER ================= */
+    .cartao-padrao {
+      background-color: #ffffff;
+      border: 1px solid var(--cor-borda);
+      border-radius: 18px;
+      padding: 15px;
+    }
+
+    .cabecalho-guia {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cabecalho-guia h4 {
+      font-size: 0.9rem;
+    }
+
+    .selo-concluido {
+      font-size: 0.7rem;
+      background-color: var(--cor-primaria-clara);
+      color: var(--cor-primaria);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .texto-resumo-guia {
+      font-size: 0.8rem;
+      color: var(--cor-texto-suave);
+      margin: 6px 0 10px;
+      line-height: 1.4;
+    }
+
+    .conteudo-expandido-guia {
+      display: none;
+      background-color: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      margin-bottom: 10px;
+      border-left: 3px solid var(--cor-primaria);
+    }
+
+    .conteudo-expandido-guia.aberto {
+      display: block;
+    }
+
+    .botao-secundario {
+      background-color: var(--cor-primaria-clara);
+      color: var(--cor-primaria);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ================= TELA 3: AJUDA & PLANOS ================= */
+    .lista-perguntas-rapidas {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .botao-pergunta-ia {
+      text-align: left;
+      background-color: #f8fafc;
+      border: 1px solid var(--cor-borda);
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      color: var(--cor-texto);
+    }
+
+    .caixa-resposta-ia {
+      background-color: var(--cor-primaria-clara);
+      padding: 12px;
+      border-radius: 14px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+
+    .cartao-plano-assinatura {
+      border: 1px solid var(--cor-borda);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .cartao-plano-assinatura.destaque {
+      border-color: var(--cor-primaria);
+      background-color: #eff6ff;
+    }
+
+    /* ================= BARRA DE NAVEGAÇÃO INFERIOR ================= */
+    .barra-navegacao-inferior {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 440px;
+      background-color: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 6px 10px;
+      z-index: 50;
+    }
+
+    .botao-aba-inferior {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      color: #64748b;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .botao-aba-inferior .icone-aba {
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    .botao-aba-inferior.ativa {
+      color: var(--cor-primaria);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="moldura-celular">
+
+    <!-- Cabeçalho -->
+    <div class="cabecalho-app">
+      <div class="linha-topo-cabecalho">
+        <div class="marca-app">
+          <h1>My finances</h1>
+          <span>Organização Financeira Estudantil</span>
+        </div>
+        <div class="etiqueta-plano-ativo" id="etiqueta-plano">Plano Gratuito</div>
+      </div>
+
+      <div class="seletor-perfil-estudante">
+        <button type="button" class="botao-perfil ativo" onclick="mudarPerfil('medio', this)">Ensino Médio</button>
+        <button type="button" class="botao-perfil" onclick="mudarPerfil('graduacao', this)">Graduação</button>
+        <button type="button" class="botao-perfil" onclick="mudarPerfil('pos', this)">Pós-Graduação</button>
+      </div>
+    </div>
+
+    <div class="area-conteudo-principal">
+
+      <!-- ==================== TELA 1: GASTOS ==================== -->
+      <div class="tela-aba ativa" id="tela-gastos">
+
+        <!-- Cards de Resumo -->
+        <div class="grade-resumo-financeiro">
+          <div class="cartao-indicador">
+            <small>Saldo Atual</small>
+            <strong id="valor-saldo">R$ 0,00</strong>
+          </div>
+          <div class="cartao-indicador">
+            <small>Receitas</small>
+            <strong class="texto-receita" id="valor-receitas">R$ 0,00</strong>
+          </div>
+          <div class="cartao-indicador">
+            <small>Despesas</small>
+            <strong class="texto-despesa" id="valor-despesas">R$ 0,00</strong>
+          </div>
+        </div>
+
+        <!-- Gráfico de Distribuição -->
+        <div class="cartao-grafico">
+          <div class="titulo-cartao">Distribuição dos Gastos</div>
+          <div class="barra-distribuicao-gastos">
+            <div class="fatia-alimentacao" id="barra-alimentacao" style="width: 0%"></div>
+            <div class="fatia-transporte" id="barra-transporte" style="width: 0%"></div>
+            <div class="fatia-estudos" id="barra-estudos" style="width: 0%"></div>
+            <div class="fatia-lazer" id="barra-lazer" style="width: 0%"></div>
+          </div>
+          <div class="legenda-categorias">
+            <div class="item-legenda"><span class="bolinha-cor" style="background:#f59e0b"></span> Alimentação (<span id="pct-alimentacao">0%</span>)</div>
+            <div class="item-legenda"><span class="bolinha-cor" style="background:#2563eb"></span> Transporte (<span id="pct-transporte">0%</span>)</div>
+            <div class="item-legenda"><span class="bolinha-cor" style="background:#8b5cf6"></span> Estudos (<span id="pct-estudos">0%</span>)</div>
+            <div class="item-legenda"><span class="bolinha-cor" style="background:#10b981"></span> Lazer (<span id="pct-lazer">0%</span>)</div>
+          </div>
+        </div>
+
+        <!-- NOVO LANÇAMENTO RÁPIDO -->
+        <div class="cartao-lancamento-rapido">
+          <h3>Novo Lançamento Rápido</h3>
+
+          <div class="linha-form-superior">
+            <input type="text" id="campo-descricao" class="campo-pilula" placeholder="Ex: Almoço RU, Bolsa..." />
+            <input type="number" id="campo-valor" class="campo-pilula" placeholder="R$ 0,00" step="0.01" />
+          </div>
+
+          <div class="linha-form-inferior">
+            <select id="campo-tipo" class="campo-pilula">
+              <option value="despesa">Despesa (-)</option>
+              <option value="receita">Receita (+)</option>
+            </select>
+
+            <select id="campo-categoria" class="campo-pilula">
+              <option value="Alimentação / RU">Alimentação / RU</option>
+              <option value="Transporte">Transporte</option>
+              <option value="Estudos">Estudos</option>
+              <option value="Lazer">Lazer</option>
+              <option value="Renda / Bolsa">Renda / Bolsa</option>
+            </select>
+
+            <button type="button" class="botao-salvar-rapido" onclick="adicionarMovimentacao()">Salvar</button>
+          </div>
+        </div>
+
+        <!-- ÚLTIMOS LANÇAMENTOS -->
+        <div>
+          <div class="cabecalho-ultimos-lancamentos">
+            <span class="titulo-uppercase">ÚLTIMOS LANÇAMENTOS</span>
+            <span class="contador-itens" id="contador-extrato">0 itens</span>
+          </div>
+          <div class="lista-movimentacoes" id="lista-extrato"></div>
+        </div>
+
+      </div>
+
+      <!-- ==================== TELA 2: APRENDER ==================== -->
+      <div class="tela-aba" id="tela-aprender">
+        <div class="cartao-padrao">
+          <div class="titulo-cartao">Guias Rápidos (Base Banco Central)</div>
+          <p class="texto-resumo-guia">Conteúdos curtos para formar o hábito de poupar desde a escola até a pós-graduação.</p>
+        </div>
+
+        <div class="cartao-padrao">
+          <div class="cabecalho-guia">
+            <h4>1. Regra 50-30-20 na Mesada ou Bolsa</h4>
+            <span class="selo-concluido" id="status-guia-1">Pendente</span>
+          </div>
+          <p class="texto-resumo-guia">Como dividir recursos limitados sem ficar sem dinheiro no fim do mês.</p>
+          <div class="conteudo-expandido-guia" id="texto-guia-1">
+            Reserve 50% para gastos essenciais (RU, transporte, materiais), 30% para lazer e guarde 20% assim que receber sua bolsa ou mesada.
+          </div>
+          <button type="button" class="botao-secundario" onclick="alternarGuia(1)">Ler / Concluir Guia</button>
+        </div>
+
+        <div class="cartao-padrao">
+          <div class="cabecalho-guia">
+            <h4>2. Reserva de Emergência Estudantil</h4>
+            <span class="selo-concluido" id="status-guia-2">Pendente</span>
+          </div>
+          <p class="texto-resumo-guia">Por que guardar pequenas quantias evita o uso do cartão de crédito.</p>
+          <div class="conteudo-expandido-guia" id="texto-guia-2">
+            Guardar R$ 30 ou R$ 50 por mês cria proteção para imprevistos sem depender de juros rotativos.
+          </div>
+          <button type="button" class="botao-secundario" onclick="alternarGuia(2)">Ler / Concluir Guia</button>
+        </div>
+      </div>
+
+      <!-- ==================== TELA 3: AJUDA & PLANOS ==================== -->
+      <div class="tela-aba" id="tela-ajuda">
+        <div class="cartao-padrao">
+          <div class="titulo-cartao">Assistente Financeiro IA</div>
+          <div class="lista-perguntas-rapidas">
+            <button type="button" class="botao-pergunta-ia" onclick="responderIA('poupar')">💡 Quanto devo guardar este mês?</button>
+            <button type="button" class="botao-pergunta-ia" onclick="responderIA('gastos')">📊 Como está o equilíbrio dos meus gastos?</button>
+          </div>
+          <div class="caixa-resposta-ia" id="resposta-assistente-ia">
+            Selecione uma pergunta acima para receber uma análise baseada no seu saldo atual.
+          </div>
+        </div>
+
+        <div class="cartao-padrao">
+          <div class="titulo-cartao">Planos do Aplicativo</div>
+          <div class="cartao-plano-assinatura">
+            <h4>Plano Estudante Gratuito (R$ 0/mês)</h4>
+            <p class="texto-resumo-guia">Controle de gastos e guias gratuitos do Banco Central.</p>
+            <button type="button" class="botao-secundario" onclick="selecionarPlano('gratuito')">Ativar Gratuito</button>
+          </div>
+          <div class="cartao-plano-assinatura destaque">
+            <h4>Plano Consultoria IA + Especialista (R$ 14,90/mês)</h4>
+            <p class="texto-resumo-guia">IA ilimitada e consultoria individual com especialistas.</p>
+            <button type="button" class="botao-salvar-rapido" onclick="selecionarPlano('premium')">Ativar Premium</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- BARRA DE NAVEGAÇÃO INFERIOR -->
+    <div class="barra-navegacao-inferior">
+      <button type="button" class="botao-aba-inferior ativa" onclick="abrirAba('tela-gastos', this)">
+        <span class="icone-aba">💰</span>
+        <span>Gastos</span>
+      </button>
+      <button type="button" class="botao-aba-inferior" onclick="abrirAba('tela-aprender', this)">
+        <span class="icone-aba">📚</span>
+        <span>Aprender</span>
+      </button>
+      <button type="button" class="botao-aba-inferior" onclick="abrirAba('tela-ajuda', this)">
+        <span class="icone-aba">💬</span>
+        <span>Ajuda & Planos</span>
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    const perfisEstudantis = {
+      medio: [
+        { descricao: "Mesada Mensal", categoria: "Renda / Bolsa", tipo: "receita", valor: 250.00 },
+        { descricao: "Lanche na Escola", categoria: "Alimentação / RU", tipo: "despesa", valor: 65.00 },
+        { descricao: "Passe de Ônibus", categoria: "Transporte", tipo: "despesa", valor: 45.00 },
+        { descricao: "Apostila Simulado", categoria: "Estudos", tipo: "despesa", valor: 20.00 },
+        { descricao: "Cinema", categoria: "Lazer", tipo: "despesa", valor: 30.00 }
+      ],
+      graduacao: [
+        { descricao: "Bolsa Iniciação Científica", categoria: "Renda / Bolsa", tipo: "receita", valor: 700.00 },
+        { descricao: "Almoço no RU", categoria: "Alimentação / RU", tipo: "despesa", valor: 140.00 },
+        { descricao: "Transporte Urbano", categoria: "Transporte", tipo: "despesa", valor: 95.00 },
+        { descricao: "Cópias e Livros", categoria: "Estudos", tipo: "despesa", valor: 60.00 },
+        { descricao: "Saída com Amigos", categoria: "Lazer", tipo: "despesa", valor: 55.00 }
+      ],
+      pos: [
+        { descricao: "Bolsa Mestrado CAPES", categoria: "Renda / Bolsa", tipo: "receita", valor: 2100.00 },
+        { descricao: "Supermercado e RU", categoria: "Alimentação / RU", tipo: "despesa", valor: 580.00 },
+        { descricao: "Deslocamento Campus", categoria: "Transporte", tipo: "despesa", valor: 210.00 },
+        { descricao: "Taxa Evento Científico", categoria: "Estudos", tipo: "despesa", valor: 200.00 },
+        { descricao: "Restaurante / Lazer", categoria: "Lazer", tipo: "despesa", valor: 160.00 }
+      ]
+    };
+
+    let perfilAtual = "medio";
+
+    function formatarMoeda(valor) {
+      return "R$ " + valor.toFixed(2).replace(".", ",");
+    }
+
+    function obterIconeCategoria(categoria, tipo) {
+      if (tipo === "receita") return "💵";
+      if (categoria.includes("Alimentação")) return "🍽️";
+      if (categoria === "Transporte") return "🚌";
+      if (categoria === "Estudos") return "📘";
+      return "🎉";
+    }
+
+    function mudarPerfil(novoPerfil, botaoClicado) {
+      perfilAtual = novoPerfil;
+      document.querySelectorAll(".botao-perfil").forEach(btn => btn.classList.remove("ativo"));
+      botaoClicado.classList.add("ativo");
+      atualizarTelaGastos();
+    }
+
+    function abrirAba(idTela, botaoClicado) {
+      document.querySelectorAll(".tela-aba").forEach(tela => tela.classList.remove("ativa"));
+      document.querySelectorAll(".botao-aba-inferior").forEach(btn => btn.classList.remove("ativa"));
+      document.getElementById(idTela).classList.add("ativa");
+      botaoClicado.classList.add("ativa");
+    }
+
+    function atualizarTelaGastos() {
+      const lista = perfisEstudantis[perfilAtual];
+      let totalReceitas = 0;
+      let totalDespesas = 0;
+      let gastoAlimentacao = 0;
+      let gastoTransporte = 0;
+      let gastoEstudos = 0;
+      let gastoLazer = 0;
+
+      const containerExtrato = document.getElementById("lista-extrato");
+      containerExtrato.innerHTML = "";
+      document.getElementById("contador-extrato").textContent = lista.length + (lista.length === 1 ? " item" : " itens");
+
+      if (lista.length === 0) {
+        containerExtrato.innerHTML = "<small style='color:#64748b'>Nenhum lançamento registrado.</small>";
+      }
+
+      for (let i = lista.length - 1; i >= 0; i--) {
+        const item = lista[i];
+        if (item.tipo === "receita") {
+          totalReceitas += item.valor;
+        } else {
+          totalDespesas += item.valor;
+          if (item.categoria.includes("Alimentação")) gastoAlimentacao += item.valor;
+          else if (item.categoria === "Transporte") gastoTransporte += item.valor;
+          else if (item.categoria === "Estudos") gastoEstudos += item.valor;
+          else if (item.categoria === "Lazer") gastoLazer += item.valor;
+        }
+
+        const linha = document.createElement("div");
+        linha.className = "item-movimentacao";
+        linha.innerHTML = `
+          <div class="esquerda-movimentacao">
+            <div class="icone-categoria">${obterIconeCategoria(item.categoria, item.tipo)}</div>
+            <div class="info-movimentacao">
+              <strong>${item.descricao}</strong>
+              <small>${item.categoria}</small>
+            </div>
+          </div>
+          <div class="lado-direito-movimentacao">
+            <span class="valor-movimentacao ${item.tipo === 'receita' ? 'texto-receita' : 'texto-despesa'}">
+              ${item.tipo === 'receita' ? '+' : '-'} ${formatarMoeda(item.valor)}
+            </span>
+            <button type="button" class="botao-excluir-item" onclick="removerMovimentacao(${i})">✕</button>
+          </div>
+        `;
+        containerExtrato.appendChild(linha);
+      }
+
+      const saldo = totalReceitas - totalDespesas;
+      document.getElementById("valor-saldo").textContent = formatarMoeda(saldo);
+      document.getElementById("valor-receitas").textContent = formatarMoeda(totalReceitas);
+      document.getElementById("valor-despesas").textContent = formatarMoeda(totalDespesas);
+
+      const pctAlim = totalDespesas > 0 ? Math.round((gastoAlimentacao / totalDespesas) * 100) : 0;
+      const pctTrans = totalDespesas > 0 ? Math.round((gastoTransporte / totalDespesas) * 100) : 0;
+      const pctEst = totalDespesas > 0 ? Math.round((gastoEstudos / totalDespesas) * 100) : 0;
+      const pctLaz = totalDespesas > 0 ? Math.max(0, 100 - (pctAlim + pctTrans + pctEst)) : 0;
+
+      document.getElementById("barra-alimentacao").style.width = pctAlim + "%";
+      document.getElementById("barra-transporte").style.width = pctTrans + "%";
+      document.getElementById("barra-estudos").style.width = pctEst + "%";
+      document.getElementById("barra-lazer").style.width = pctLaz + "%";
+
+      document.getElementById("pct-alimentacao").textContent = pctAlim + "%";
+      document.getElementById("pct-transporte").textContent = pctTrans + "%";
+      document.getElementById("pct-estudos").textContent = pctEst + "%";
+      document.getElementById("pct-lazer").textContent = pctLaz + "%";
+    }
+
+    function adicionarMovimentacao() {
+      const descricao = document.getElementById("campo-descricao").value.trim();
+      const valorTexto = document.getElementById("campo-valor").value.replace(",", ".");
+      const valor = parseFloat(valorTexto);
+      const tipo = document.getElementById("campo-tipo").value;
+      const categoria = document.getElementById("campo-categoria").value;
+
+      if (!descricao || isNaN(valor) || valor <= 0) {
+        alert("Preencha a descrição e um valor válido.");
+        return;
+      }
+
+      perfisEstudantis[perfilAtual].push({ descricao, categoria, tipo, valor });
+      document.getElementById("campo-descricao").value = "";
+      document.getElementById("campo-valor").value = "";
+      atualizarTelaGastos();
+    }
+
+    function removerMovimentacao(indice) {
+      perfisEstudantis[perfilAtual].splice(indice, 1);
+      atualizarTelaGastos();
+    }
+
+    function alternarGuia(numero) {
+      document.getElementById("texto-guia-" + numero).classList.toggle("aberto");
+      document.getElementById("status-guia-" + numero).textContent = "Concluído ✓";
+    }
+
+    function responderIA(pergunta) {
+      const lista = perfisEstudantis[perfilAtual];
+      const receitas = lista.filter(i => i.tipo === "receita").reduce((acc, i) => acc + i.valor, 0);
+      const despesas = lista.filter(i => i.tipo === "despesa").reduce((acc, i) => acc + i.valor, 0);
+      const caixaResposta = document.getElementById("resposta-assistente-ia");
+
+      if (pergunta === "poupar") {
+        caixaResposta.innerHTML = "<strong>Meta (20%):</strong> Com renda de " + formatarMoeda(receitas) + ", tente guardar <strong>" + formatarMoeda(receitas * 0.2) + "</strong> este mês.";
+      } else {
+        const pct = receitas > 0 ? Math.round((despesas / receitas) * 100) : 0;
+        caixaResposta.innerHTML = "<strong>Equilíbrio:</strong> Você já utilizou <strong>" + pct + "%</strong> da sua renda mensal.";
+      }
+    }
+
+    function selecionarPlano(plano) {
+      const etiqueta = document.getElementById("etiqueta-plano");
+      etiqueta.textContent = plano === "premium" ? "Plano Consultoria ⭐" : "Plano Gratuito";
+    }
+
+    window.addEventListener("DOMContentLoaded", atualizarTelaGastos);
+    atualizarTelaGastos();
+  </script>
+</body>
+</html>
